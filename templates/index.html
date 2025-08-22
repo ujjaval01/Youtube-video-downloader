@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Video Downloader</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 Ultimate Video Downloader</h1>
+   <form id="downloadForm">
+  <input type="text" name="url" placeholder="Paste video URL here..." required>
+  <select name="quality">
+    <option value="best">Best Quality</option>
+    <option value="1080p">1080p</option>
+    <option value="720p">720p</option>
+    <option value="480p">480p</option>
+    <option value="audio">Audio (MP3)</option>
+  </select>
+  <button type="submit">Download 🎬</button>
+</form>
+
+    <div class="progress">
+  <div id="progressBar" class="bar"></div>
+</div>
+<p id="progressText">0%</p>
+
+
+  <script>
+  const socket = io();
+
+  // real-time progress
+  socket.on("progress", data => {
+  let percent = data.progress;
+  document.getElementById("progressBar").style.width = percent + "%";
+  document.getElementById("progressText").innerText = percent.toFixed(1) + "%";
+});
+
+
+  // prevent default form submit
+  document.getElementById("downloadForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const response = await fetch("/download", {
+      method: "POST",
+      body: formData
+    });
+
+    // file download trigger
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "video.mp4"; // server se bhi filename aa sakta hai
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+</script>
+</body>
+</html>
